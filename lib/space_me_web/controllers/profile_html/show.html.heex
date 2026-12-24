@@ -1,0 +1,145 @@
+<section class={"profile-hero profile-#{@profile.layout}"} style={theme_variables(@profile)}>
+  <img
+    :if={@profile.banner_url}
+    class="profile-banner"
+    src={@profile.banner_url}
+    alt=""
+    referrerpolicy="no-referrer"
+  />
+  <div class="profile-identity">
+    <.avatar actor={@profile} size={96} />
+    <div>
+      <p class="eyebrow">@{@profile.username}@{@profile.domain}</p>
+      <h1>{display_name(@profile)}</h1>
+      <p class="profile-bio">{@profile.bio}</p>
+    </div>
+  </div>
+  <div class="profile-stats" aria-label="Profile statistics">
+    <span><strong>{@counts.posts}</strong> posts</span>
+    <span><strong>{@counts.followers}</strong> followers</span>
+    <span><strong>{@counts.following}</strong> following</span>
+  </div>
+  <div class="profile-actions">
+    <a
+      :if={@current_actor && @current_actor.id == @profile.id}
+      class="button secondary"
+      href="/settings/profile"
+    >Edit my space</a>
+    <form
+      :if={@current_actor && @current_actor.id != @profile.id && @following}
+      method="post"
+      action={"/users/#{@profile.username}/follow"}
+    >
+      <.csrf /><input type="hidden" name="_method" value="delete" />
+      <button class="button secondary" type="submit">Following ✓</button>
+    </form>
+    <form
+      :if={@current_actor && @current_actor.id != @profile.id && !@following}
+      method="post"
+      action={"/users/#{@profile.username}/follow"}
+    >
+      <.csrf />
+      <button class="button primary" type="submit">Follow</button>
+    </form>
+  </div>
+</section>
+
+<div :if={@blocked} class="notice">
+  You have blocked this profile. Its posts are hidden from your timelines.
+</div>
+<div :if={@muted} class="notice">
+  You have muted this profile. Its posts are hidden from your timelines.
+</div>
+
+<div class="profile-layout">
+  <aside class="profile-sidebar">
+    <section class="panel">
+      <h2>Top 8</h2>
+      <div class="top-friends">
+        <a
+          :for={entry <- @top_friends}
+          href={actor_href(entry.friend)}
+          title={display_name(entry.friend)}
+        >
+          <.avatar actor={entry.friend} size={52} />
+        </a>
+        <p :if={@top_friends == []} class="muted">
+          No top friends selected. A tragic oversight.
+        </p>
+      </div>
+    </section>
+
+    <section class="panel guestbook">
+      <h2>Guestbook</h2>
+      <form
+        :if={@current_actor}
+        method="post"
+        action={"/users/#{@profile.username}/guestbook"}
+        class="stack-form"
+      >
+        <.csrf />
+        <label for="guestbook-body">Sign my guestbook</label>
+        <textarea id="guestbook-body" name="body" rows="3" maxlength="2000" required></textarea>
+        <button class="button secondary" type="submit">Sign it ✎</button>
+      </form>
+      <div class="guestbook-entries">
+        <article :for={entry <- @guestbook_entries}>
+          <header>
+            <.avatar actor={entry.author} size={30} /><a href={actor_href(entry.author)}>{display_name(
+              entry.author
+            )}</a>
+          </header>
+          <p>{entry.body}</p>
+          <time datetime={DateTime.to_iso8601(entry.inserted_at)}>{Date.to_string(
+            DateTime.to_date(entry.inserted_at)
+          )}</time>
+        </article>
+        <p :if={@guestbook_entries == []} class="muted">No signatures yet. Be the first.</p>
+      </div>
+    </section>
+
+    <details
+      :if={@current_actor && @current_actor.id != @profile.id}
+      class="panel moderation-menu"
+    >
+      <summary>Moderation</summary>
+      <form
+        method="post"
+        action={"/users/#{@profile.username}/#{if @blocked, do: "block", else: "block"}"}
+      >
+        <.csrf />
+        <input :if={@blocked} type="hidden" name="_method" value="delete" />
+        <button class="link-button danger" type="submit">{if @blocked,
+          do: "Unblock",
+          else: "Block"}</button>
+      </form>
+      <form method="post" action={"/users/#{@profile.username}/mute"}>
+        <.csrf />
+        <input :if={@muted} type="hidden" name="_method" value="delete" />
+        <button class="link-button" type="submit">{if @muted, do: "Unmute", else: "Mute"}</button>
+      </form>
+      <form method="post" action={"/users/#{@profile.username}/report"} class="stack-form">
+        <.csrf />
+        <input type="hidden" name="reason" value="Unwanted profile" />
+        <label for="profile-report-details">Report this profile</label>
+        <textarea id="profile-report-details" name="details" rows="2" maxlength="4000"></textarea>
+        <button class="link-button danger" type="submit">Send report</button>
+      </form>
+    </details>
+  </aside>
+
+  <section class="feed profile-feed" aria-label="Profile posts">
+    <div class="section-heading">
+      <h2>Transmissions</h2><span>{length(@entries)}</span>
+    </div>
+    <.post_card
+      :for={entry <- @entries}
+      entry={entry}
+      current_actor={@current_actor}
+      return_to={"/users/#{@profile.username}"}
+    />
+    <div :if={@entries == []} class="empty-state">
+      <h3>Nothing here yet.</h3><p>This space is still under construction.</p>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,170 @@
+<section class="section-heading">
+  <div>
+    <p class="eyebrow">CONTROL PANEL</p><h1>Make it yours.</h1><p>
+      Safe theme controls, no arbitrary scripts.
+    </p>
+  </div>
+</section>
+
+<form
+  method="post"
+  action="/settings/profile"
+  enctype="multipart/form-data"
+  class="settings-form"
+>
+  <.csrf />
+  <input type="hidden" name="_method" value="patch" />
+
+  <section class="panel settings-section">
+    <h2>Identity</h2>
+    <div class="form-grid">
+      <div>
+        <label for="settings-name">Display name</label><input
+          id="settings-name"
+          type="text"
+          name="display_name"
+          value={@profile.display_name}
+          maxlength="100"
+        />
+      </div>
+      <div class="full-field">
+        <label for="settings-bio">Bio</label><textarea
+          id="settings-bio"
+          name="bio"
+          rows="4"
+          maxlength="5000"
+        >{@profile.bio}</textarea>
+      </div>
+      <div>
+        <label for="settings-avatar">Avatar</label><input
+          id="settings-avatar"
+          type="file"
+          name="avatar"
+          accept="image/*"
+        />
+      </div>
+      <div>
+        <label for="settings-banner">Banner</label><input
+          id="settings-banner"
+          type="file"
+          name="banner"
+          accept="image/*"
+        />
+      </div>
+      <label class="checkbox-field"><input type="checkbox" name="remove_avatar" value="true" />
+      Remove avatar</label>
+      <label class="checkbox-field"><input type="checkbox" name="remove_banner" value="true" />
+      Remove banner</label>
+    </div>
+  </section>
+
+  <section class="panel settings-section">
+    <h2>Theme</h2>
+    <div class="form-grid">
+      <div>
+        <label for="accent-color">Accent</label><input
+          id="accent-color"
+          type="color"
+          name="accent_color"
+          value={@profile.accent_color}
+        />
+      </div>
+      <div>
+        <label for="background-color">Background</label><input
+          id="background-color"
+          type="color"
+          name="background_color"
+          value={@profile.background_color}
+        />
+      </div>
+      <div>
+        <label for="text-color">Text</label><input
+          id="text-color"
+          type="color"
+          name="text_color"
+          value={@profile.text_color}
+        />
+      </div>
+      <div>
+        <label for="font-family">Font</label>
+        <select id="font-family" name="font_family">
+          <option value="system" selected={@profile.font_family == :system}>System sans</option>
+          <option value="serif" selected={@profile.font_family == :serif}>Georgia serif</option>
+          <option value="monospace" selected={@profile.font_family == :monospace}>
+            Courier monospace
+          </option>
+          <option value="rounded" selected={@profile.font_family == :rounded}>
+            Trebuchet rounded
+          </option>
+        </select>
+      </div>
+      <div>
+        <label for="layout">Layout</label>
+        <select id="layout" name="layout">
+          <option value="cosmic" selected={@profile.layout == :cosmic}>Cosmic glass</option>
+          <option value="console" selected={@profile.layout == :console}>Dark console</option>
+          <option value="bedroom" selected={@profile.layout == :bedroom}>
+            Bedroom homepage
+          </option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel settings-section">
+    <h2>Profile music</h2>
+    <div class="form-grid">
+      <div>
+        <label for="song-title">Track title</label><input
+          id="song-title"
+          type="text"
+          name="profile_song_title"
+          value={@profile.profile_song_title}
+          maxlength="200"
+        />
+      </div>
+      <div>
+        <label for="song-upload">Upload audio</label><input
+          id="song-upload"
+          type="file"
+          name="profile_track"
+          accept="audio/*"
+        />
+      </div>
+      <div class="full-field">
+        <label for="song-url">Direct audio URL</label><input
+          id="song-url"
+          type="url"
+          name="profile_song_url"
+          value={@profile.profile_song_url}
+          placeholder="https://example.com/track.ogg"
+        />
+      </div>
+      <div class="full-field">
+        <label for="song-external">Track page URL</label><input
+          id="song-external"
+          type="url"
+          name="profile_song_external_url"
+          value={@profile.profile_song_external_url}
+          placeholder="https://example.com/album"
+        />
+      </div>
+      <label class="checkbox-field"><input type="checkbox" name="remove_music" value="true" />
+      Remove profile music</label>
+    </div>
+  </section>
+
+  <button class="button primary" type="submit">Save my space ✦</button>
+</form>
+
+<section class="panel settings-section">
+  <h2>Top 8 friends</h2>
+  <p>Enter up to eight local usernames, one per line or separated by commas.</p>
+  <form method="post" action="/settings/top-friends" class="stack-form">
+    <.csrf />
+    <input type="hidden" name="_method" value="patch" />
+    <label for="top-friends">Usernames</label>
+    <textarea id="top-friends" name="usernames" rows="8">{Enum.map_join(@top_friends, "\n", fn entry -> entry.friend.username end)}</textarea>
+    <button class="button secondary" type="submit">Update Top 8</button>
+  </form>
+</section>

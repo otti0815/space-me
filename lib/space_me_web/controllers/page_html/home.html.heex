@@ -1,0 +1,29 @@
+<section class="hero compact-hero">
+  <div>
+    <p class="eyebrow">WELCOME BACK, NETIZEN</p>
+    <h1>Your space. Your rules.</h1>
+    <p>Catch up with your people, then make something wonderfully unnecessary.</p>
+  </div>
+  <span class="hero-sticker">HOME<br />SWEET<br />HOME</span>
+</section>
+
+<.compose current_actor={@current_actor} />
+
+<section class="feed" aria-label="Home timeline">
+  <div class="section-heading">
+    <h2>Your timeline</h2>
+    <span>{length(@entries)} transmissions</span>
+  </div>
+  <.post_card
+    :for={entry <- @entries}
+    entry={entry}
+    current_actor={@current_actor}
+    return_to="/"
+  />
+  <div :if={@entries == []} class="empty-state">
+    <span aria-hidden="true">📡</span>
+    <h3>It is suspiciously quiet in here.</h3>
+    <p>Follow a few people or publish the first transmission.</p>
+    <a class="button secondary" href="/explore">Explore local spaces</a>
+  </div>
+</section>

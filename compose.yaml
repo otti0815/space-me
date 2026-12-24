@@ -1,0 +1,45 @@
+x-app-environment: &app-environment
+  PHX_SERVER: "true"
+  PHX_HOST: ${PHX_HOST:?Set PHX_HOST in .env}
+  APP_URL: ${APP_URL:?Set APP_URL in .env}
+  SECRET_KEY_BASE: ${SECRET_KEY_BASE:?Set SECRET_KEY_BASE in .env}
+  RELEASE_COOKIE: ${RELEASE_COOKIE:?Set RELEASE_COOKIE in .env}
+  DATABASE_URL: "ecto://${POSTGRES_USER:?Set POSTGRES_USER in .env}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:?Set POSTGRES_DB in .env}"
+  MEDIA_PATH: /var/lib/space-me/media
+  PORT: "4000"
+  POOL_SIZE: ${POOL_SIZE:-10}
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  app:
+    build: .
+    init: true
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment: *app-environment
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${HTTP_PORT:-4000}:4000"
+    volumes:
+      - media_data:/var/lib/space-me/media
+    stop_grace_period: 30s
+
+volumes:
+  postgres_data:
+  media_data:

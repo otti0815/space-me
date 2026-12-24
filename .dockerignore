@@ -1,0 +1,16 @@
+.git
+.github
+_build
+deps
+tmp
+cover
+doc
+.env
+.env.*
+!.env.example
+backups
+media
+*.dump
+*.tar
+*.tar.gz
+erl_crash.dump

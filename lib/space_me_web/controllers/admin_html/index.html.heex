@@ -1,0 +1,80 @@
+<section class="section-heading">
+  <div>
+    <p class="eyebrow">NODE CONTROL</p><h1>Moderation deck</h1>
+  </div>
+</section>
+
+<div class="admin-grid">
+  <section class="panel">
+    <h2>Registration</h2>
+    <form method="post" action="/admin/settings" class="stack-form">
+      <.csrf /><input type="hidden" name="_method" value="patch" />
+      <label for="registration-mode">Mode</label>
+      <select id="registration-mode" name="registration_mode">
+        <option value="open" selected={@registration_mode == :open}>Open</option>
+        <option value="invite" selected={@registration_mode == :invite}>Invite only</option>
+        <option value="closed" selected={@registration_mode == :closed}>Closed</option>
+      </select>
+      <button class="button primary" type="submit">Save mode</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>Create invite</h2>
+    <form method="post" action="/admin/invites" class="stack-form">
+      <.csrf />
+      <label for="expires-days">Expires after (days)</label>
+      <input id="expires-days" type="number" name="expires_in_days" value="7" min="1" max="365" />
+      <button class="button secondary" type="submit">Generate invite</button>
+    </form>
+    <ul class="compact-list">
+      <li :for={invite <- @invites}>
+        <code>{invite.code}</code>
+        <small>{if invite.used_at, do: "used", else: "unused"} · expires {if invite.expires_at,
+          do: Date.to_string(DateTime.to_date(invite.expires_at)),
+          else: "never"}</small>
+      </li>
+    </ul>
+  </section>
+</div>
+
+<section class="panel admin-section">
+  <h2>Reports</h2>
+  <article :for={report <- @reports} class="report-card">
+    <header>
+      <strong>{report.reason}</strong><span class="status-badge">{report.status}</span>
+    </header>
+    <p>{report.details}</p>
+    <small>From <a href={actor_href(report.reporter)}>{display_name(report.reporter)}</a>
+    about <a href={actor_href(report.reported)}>{display_name(report.reported)}</a></small>
+    <form method="post" action={"/admin/reports/#{report.id}"} class="inline-form">
+      <.csrf /><input type="hidden" name="_method" value="patch" />
+      <select name="status" aria-label="Report status">
+        <option value="open" selected={report.status == :open}>Open</option>
+        <option value="resolved" selected={report.status == :resolved}>Resolved</option>
+        <option value="dismissed" selected={report.status == :dismissed}>Dismissed</option>
+      </select>
+      <button class="button secondary" type="submit">Update</button>
+    </form>
+  </article>
+  <p :if={@reports == []} class="muted">No reports. Suspiciously peaceful.</p>
+</section>
+
+<section class="panel admin-section">
+  <h2>Domain blocks</h2>
+  <form method="post" action="/admin/domain-blocks" class="form-row">
+    <.csrf />
+    <input type="text" name="domain" placeholder="example.social" required />
+    <input type="text" name="reason" placeholder="Reason (optional)" />
+    <button class="button danger" type="submit">Block domain</button>
+  </form>
+  <ul class="compact-list">
+    <li :for={block <- @domain_blocks}>
+      <strong>{block.domain}</strong><span>{block.reason}</span>
+      <form method="post" action={"/admin/domain-blocks/#{block.id}"}>
+        <.csrf /><input type="hidden" name="_method" value="delete" />
+        <button class="link-button" type="submit">Remove</button>
+      </form>
+    </li>
+  </ul>
+</section>

@@ -1,0 +1,32 @@
+<div class="single-post">
+  <a href="/" class="back-link">← Back to the timeline</a>
+  <.post_card
+    entry={@entry}
+    current_actor={@current_actor}
+    return_to={"/posts/#{@entry.post.id}"}
+  />
+
+  <.compose :if={@current_actor} current_actor={@current_actor} reply_to={@entry.post} />
+
+  <details
+    :if={@current_actor && @current_actor.id != @entry.post.author_id}
+    class="panel report-panel"
+  >
+    <summary>Report this post</summary>
+    <form method="post" action={"/posts/#{@entry.post.id}/report"} class="stack-form">
+      <.csrf />
+      <label for="post-report-reason">Reason</label>
+      <input
+        id="post-report-reason"
+        type="text"
+        name="reason"
+        value="Unwanted post"
+        maxlength="200"
+        required
+      />
+      <label for="post-report-details">Details</label>
+      <textarea id="post-report-details" name="details" rows="3" maxlength="4000"></textarea>
+      <button class="button danger" type="submit">Send report</button>
+    </form>
+  </details>
+</div>

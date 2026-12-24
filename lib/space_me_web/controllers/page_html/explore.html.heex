@@ -1,0 +1,35 @@
+<section class="section-heading explore-heading">
+  <div>
+    <p class="eyebrow">LOCAL TRANSMISSIONS</p>
+    <h1>Explore this node</h1>
+    <p>Public posts from people hosted here. No engagement-optimized slot machine.</p>
+  </div>
+</section>
+
+<form :if={@current_actor} class="remote-follow panel" method="post" action="/follows/remote">
+  <.csrf />
+  <label for="remote-actor">Follow someone on another server</label>
+  <div class="form-row">
+    <input
+      id="remote-actor"
+      type="text"
+      name="actor"
+      placeholder="@person@example.social or https://…"
+      required
+    />
+    <button class="button primary" type="submit">Follow</button>
+  </div>
+</form>
+
+<section class="feed" aria-label="Local timeline">
+  <.post_card
+    :for={entry <- @entries}
+    entry={entry}
+    current_actor={@current_actor}
+    return_to="/explore"
+  />
+  <div :if={@entries == []} class="empty-state">
+    <h3>No public transmissions yet.</h3>
+    <p>Be the first person to say something here.</p>
+  </div>
+</section>

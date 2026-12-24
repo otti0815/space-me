@@ -1,0 +1,38 @@
+<div class="site-shell">
+  <header class="topbar">
+    <a href="/" class="brand" aria-label="Space Me home">★ SPACE ME <span>online</span></a>
+    <nav aria-label="Main navigation">
+      <a href="/explore">Explore</a>
+      <a :if={@current_actor} href="/notifications">Notifications</a>
+      <a :if={@current_actor} href={"/users/#{@current_actor.username}"}>My space</a>
+      <a :if={@current_actor} href="/settings/profile">Settings</a>
+      <a :if={@current_user && @current_user.role == :admin} href="/admin">Admin</a>
+      <a :if={!@current_actor} href="/login">Log in</a>
+      <a :if={!@current_actor} class="nav-cta" href="/register">Join free</a>
+      <form :if={@current_actor} method="post" action="/logout">
+        <.csrf />
+        <input type="hidden" name="_method" value="delete" />
+        <button class="link-button" type="submit">Log out</button>
+      </form>
+    </nav>
+  </header>
+
+  <div class="status-marquee" aria-hidden="true">
+    <div>
+      ✦ YOUR HOME PAGE IS YOUR CASTLE ✦ NO ALGORITHM OVERLORDS ✦ MAKE THE WEB WEIRD AGAIN ✦
+    </div>
+  </div>
+
+  <main class="site-main" id="main-content">
+    {@inner_content}
+  </main>
+
+  <.flash_group flash={@flash} />
+
+  <footer class="site-footer">
+    <span>Space Me · independent nodes, shared protocols</span>
+    <span>Est. 1997 / recompiled for the fediverse</span>
+  </footer>
+
+  <.player :if={@current_actor && @current_actor.profile_song_url} actor={@current_actor} />
+</div>
