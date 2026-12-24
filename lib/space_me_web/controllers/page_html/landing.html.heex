@@ -1,0 +1,46 @@
+<section class="hero landing-hero">
+  <div class="hero-copy">
+    <p class="eyebrow">WELCOME TO THE SMALL, WEIRD WEB</p>
+    <h1>Make yourself<br /><em>at home.</em></h1>
+    <p class="hero-lede">
+      A federated home for microblogs, music, pictures, guestbooks, and profiles that actually feel like people made them.
+    </p>
+    <div class="hero-actions">
+      <a class="button primary" href="/register">Claim your space →</a>
+      <a class="button secondary" href="/login">I already live here</a>
+    </div>
+    <div class="badge-row" aria-label="Features">
+      <span>ActivityPub</span><span>NO ADS</span><span>YOUR DATA</span><span>100% PERSONAL</span>
+    </div>
+  </div>
+  <div class="hero-window" aria-hidden="true">
+    <div class="window-bar">
+      <span>★</span><span>my_first_homepage.html</span><span>×</span>
+    </div>
+    <div class="window-body">
+      <div class="pixel-avatar">✿</div>
+      <h2>~ user_2097 ~</h2>
+      <p>professional internet person</p>
+      <div class="fake-player">▶ NOW PLAYING: dial-up dreaming.mp3</div>
+      <div class="fake-grid"><span>★</span><span>☺</span><span>♥</span><span>✦</span></div>
+      <small>visitors: 000042 · est. 1997</small>
+    </div>
+  </div>
+</section>
+
+<section class="feed">
+  <div class="section-heading">
+    <h2>Fresh from this node</h2>
+    <a href="/explore">Explore all →</a>
+  </div>
+  <.post_card
+    :for={entry <- @entries}
+    entry={entry}
+    current_actor={@current_actor}
+    return_to="/"
+  />
+  <div :if={@entries == []} class="empty-state">
+    <h3>This node is a fresh patch of cyberspace.</h3>
+    <p>Create the first profile and give people something to visit.</p>
+  </div>
+</section>

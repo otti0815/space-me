@@ -1,0 +1,69 @@
+<section class="auth-panel panel">
+  <p class="eyebrow">NEW USER REGISTRATION</p>
+  <h1>Build your corner.</h1>
+  <p>One account for your posts, profile, music, and questionable background choices.</p>
+
+  <div :if={@registration_mode == :closed} class="notice">
+    Registration is normally closed on this node. The first account can still bootstrap the administrator.
+  </div>
+
+  <form method="post" action="/register" class="stack-form">
+    <.csrf />
+    <label for="register-email">Email</label>
+    <input
+      id="register-email"
+      type="email"
+      name="email"
+      value={@form["email"]}
+      autocomplete="email"
+      required
+    />
+
+    <label for="register-username">Username</label>
+    <input
+      id="register-username"
+      type="text"
+      name="username"
+      value={@form["username"]}
+      pattern="[a-z0-9_]{3,32}"
+      autocomplete="username"
+      required
+    />
+    <small>3–32 characters: lowercase letters, numbers, and underscores.</small>
+
+    <label :if={@registration_mode == :invite} for="invite-code">Invite code</label>
+    <input
+      :if={@registration_mode == :invite}
+      id="invite-code"
+      type="text"
+      name="invite_code"
+      value={@form["invite_code"]}
+      required
+    />
+
+    <label for="register-password">Password</label>
+    <input
+      id="register-password"
+      type="password"
+      name="password"
+      minlength="12"
+      maxlength="128"
+      autocomplete="new-password"
+      required
+    />
+
+    <label for="register-confirmation">Confirm password</label>
+    <input
+      id="register-confirmation"
+      type="password"
+      name="password_confirmation"
+      minlength="12"
+      maxlength="128"
+      autocomplete="new-password"
+      required
+    />
+
+    <button class="button primary" type="submit">Create my space ✦</button>
+  </form>
+  <p class="auth-alternative">Already have a space? <a href="/login">Log in</a>.</p>
+</section>

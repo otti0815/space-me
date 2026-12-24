@@ -1,0 +1,26 @@
+<section class="section-heading">
+  <div>
+    <p class="eyebrow">INCOMING SIGNALS</p>
+    <h1>Notifications</h1>
+  </div>
+</section>
+
+<section class="notification-list">
+  <article :for={notification <- @notifications} class="notification-card">
+    <.avatar actor={notification.actor} size={42} />
+    <div>
+      <a href={actor_href(notification.actor)}>{display_name(notification.actor)}</a>
+      <span class="notification-kind">{notification.kind}</span>
+      <p :if={notification.post}>
+        <a href={post_href(notification.post)}>View the post →</a>
+      </p>
+    </div>
+    <time datetime={DateTime.to_iso8601(notification.inserted_at)}>
+      {Date.to_string(DateTime.to_date(notification.inserted_at))}
+    </time>
+  </article>
+  <div :if={@notifications == []} class="empty-state">
+    <h3>No notifications.</h3>
+    <p>Enjoy the rare silence of a healthy inbox.</p>
+  </div>
+</section>
